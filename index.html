@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Megan 2.0 — Control Center</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: var(--tg-theme-bg-color, #0f172a);
+            color: var(--tg-theme-text-color, #f8fafc);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .card {
+            background-color: var(--tg-theme-secondary-bg-color, #1e293b);
+        }
+        .btn-primary {
+            background-color: var(--tg-theme-button-color, #3b82f6);
+            color: var(--tg-theme-button-text-color, #ffffff);
+        }
+    </style>
+</head>
+<body class="p-4 space-y-4 select-none">
+    <!-- Header -->
+    <div class="card p-4 rounded-2xl flex items-center justify-between border border-slate-700/50 shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xl">
+                🦀
+            </div>
+            <div>
+                <h1 class="font-bold text-base leading-tight">Megan 2.0</h1>
+                <p class="text-xs text-slate-400" id="user-greeting">Подключение...</p>
+            </div>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            ● ONLINE
+        </span>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="grid grid-cols-2 gap-3">
+        <button onclick="sendCmd('/status')" class="card p-3 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center text-center hover:bg-slate-800 active:scale-95 transition">
+            <span class="text-2xl mb-1">📊</span>
+            <span class="text-xs font-semibold">Статус системы</span>
+        </button>
+        <button onclick="sendCmd('/lidl')" class="card p-3 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center text-center hover:bg-slate-800 active:scale-95 transition">
+            <span class="text-2xl mb-1">🛒</span>
+            <span class="text-xs font-semibold">Сводка Lidl</span>
+        </button>
+        <button onclick="sendCmd('/model')" class="card p-3 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center text-center hover:bg-slate-800 active:scale-95 transition">
+            <span class="text-2xl mb-1">🧠</span>
+            <span class="text-xs font-semibold">Модели AI</span>
+        </button>
+        <button onclick="sendCmd('/dashboard')" class="card p-3 rounded-xl border border-slate-700/50 flex flex-col items-center justify-center text-center hover:bg-slate-800 active:scale-95 transition">
+            <span class="text-2xl mb-1">🎛️</span>
+            <span class="text-xs font-semibold">Дашборд</span>
+        </button>
+    </div>
+
+    <!-- Quick Prompt Input -->
+    <div class="card p-4 rounded-2xl border border-slate-700/50 space-y-3">
+        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Быстрая команда Megan</label>
+        <textarea id="prompt-input" rows="2" placeholder="Напиши задачу или вопрос..." class="w-full bg-slate-900/50 text-sm rounded-xl p-3 border border-slate-700 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+        <button onclick="sendCustomPrompt()" class="w-full btn-primary py-2.5 rounded-xl font-semibold text-sm shadow-md active:scale-95 transition flex items-center justify-center space-x-2">
+            <span>Отправить Megan</span>
+            <span>🚀</span>
+        </button>
+    </div>
+
+    <!-- System Info Footer -->
+    <div class="text-center text-[10px] text-slate-500 space-y-1">
+        <p>Megan 2.0 Control Interface · OpenClaw</p>
+        <p id="tg-version"></p>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Show User Info
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            document.getElementById('user-greeting').innerText = `Привет, ${user.first_name || 'Создатель'}`;
+        } else {
+            document.getElementById('user-greeting').innerText = 'Владимир Потапов';
+        }
+
+        document.getElementById('tg-version').innerText = `SDK v${tg.version} (${tg.colorScheme} theme)`;
+
+        function sendCmd(cmd) {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
+            }
+            tg.sendData(JSON.stringify({ action: "command", command: cmd }));
+            tg.close();
+        }
+
+        function sendCustomPrompt() {
+            const text = document.getElementById('prompt-input').value.trim();
+            if (!text) return;
+            
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred('success');
+            }
+            tg.sendData(JSON.stringify({ action: "prompt", text: text }));
+            tg.close();
+        }
+    </script>
+</body>
+</html>
